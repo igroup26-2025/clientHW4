@@ -1,0 +1,135 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Cart</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+    <script src="../Scripts/ajaxCalls.js"></script>
+    <link href="../CSS/Style.css?v=2" rel="stylesheet" />
+    <script>
+        const serverUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+            ? "https://localhost:7250/"
+            : "https://proj.ruppin.ac.il/igroup26/test2/tar1/";
+
+        let myMealsArr = []; 
+
+        $(document).ready(function () {
+
+        
+            let userJson = localStorage.getItem("activeUser");
+            if (userJson == null) {
+                showToast("Access Denied: Please login.", "error");
+                setTimeout(function () { window.location.href = "LoginForm.html"; }, 2000);
+                return;
+            }
+            let user = JSON.parse(userJson);
+            let userId = user.id || user.Id;
+
+       
+            
+            let myMealsUrl = serverUrl + "api/Users/GetUserMeals?userId=" + userId;
+            ajaxCall("GET", myMealsUrl, "", function (data) {
+                myMealsArr = data; 
+                renderMyMeals(myMealsArr);
+            }, ecbGet);
+
+          
+            $("#filterBTN").click(function () {
+                let nameToSearch = $("#searchTxt").val().toLowerCase();
+
+                if (nameToSearch === "") {
+                  
+                    renderMyMeals(myMealsArr);
+                } else {
+               
+                    let filteredMeals = myMealsArr.filter(m =>
+                        (m.name && m.name.toLowerCase().includes(nameToSearch)) ||
+                        (m.Name && m.Name.toLowerCase().includes(nameToSearch))
+                    );
+                    renderMyMeals(filteredMeals);
+                }
+            });
+
+        
+            $(".new-meal-btn").click(function () {
+                window.location.href = "AddNewMeal.html";
+            });
+        });
+
+        function ecbGet(err) {
+            console.log("Error", err);
+            $("#mealsContainer").html("<h3>Error loading your meals.</h3>");
+        }
+
+        function renderMyMeals(data) {
+            if (!data || data.length === 0) {
+                $("#mealsContainer").html("<h3>No meals found in your cart...</h3>");
+                return;
+            }
+
+            let str = "";
+            data.forEach(function (meal) {
+                let img = meal.image || meal.Image || meal.strMealThumb;
+                let name = meal.name || meal.Name || meal.strMeal;
+                let id = meal.id || meal.Id || meal.idMeal;
+
+                str += `<div class="meal-card">`;
+                str += `<img src="${img}" alt="${name}">`;
+                str += `<h3>${name}</h3>`;
+               
+                str += `<button class="delete-btn" onclick="deleteMeal('${id}')">Delete</button>`;
+                str += `</div>`;
+            });
+            $("#mealsContainer").html(str);
+        }
+
+        function deleteMeal(id) {
+       
+       
+          
+            let deleteUrl = serverUrl + "api/Meals/" + id;
+            ajaxCall("DELETE", deleteUrl, "", function (res) {
+                if (res) {
+                    showToast("Meal deleted!", "success");
+                  
+                    location.reload();
+                } else {
+                    showToast("Could not delete meal.", "error");
+                }
+            }, ecbGet);
+        }
+
+        function showToast(message, type) {
+         
+            const toast = document.createElement("div");
+            toast.className = "toast " + type;
+            toast.innerText = message;
+            const box = document.getElementById("toast-box");
+            if (box) box.appendChild(toast);
+            else alert(message);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</head>
+<body>
+    <h1 style="text-align:center; margin-top:20px;">My Shopping Cart</h1>
+
+    <div class="search-container">
+        <input id="searchTxt" type="text" placeholder="Search in my cart..." />
+        <button id="filterBTN">Filter</button>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <button class="new-meal-btn">+ Add New Meal</button>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 15px;">
+        <button onclick="window.location.href='index.html'" style="background-color: #00b894; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer;">🏠 Back to Home Page</button>
+    </div>
+
+    <div id="mealsContainer"></div>
+    <div id="toast-box"></div>
+</body>
+</html>

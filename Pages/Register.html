@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+    <script src="../Scripts/ajaxCalls.js"></script>
+    <link href="../CSS/Style.css?v=2" rel="stylesheet" />
+    <title></title>
+    <script>
+        const serverUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+            ? "https://localhost:7250/"
+            : "https://proj.ruppin.ac.il/igroup26/test2/tar1/";
+        const apiRoot = serverUrl + "api/Users";
+        $(document).ready(function () {
+            $("#registerForm").submit(function () {
+                submitRegister()
+                return false;
+            }
+            );
+
+
+
+
+
+        });
+
+
+
+        function submitRegister() {
+            let name = $("#name").val()
+            let email = $("#email").val()
+            let password = $("#password").val()
+            let userToServer = {
+                Name: name,
+                Email: email,
+                Password: password,
+                Active:true
+            }
+            const namePattern = /^[a-zA-Z\u0590-\u05FF ]{2,}$/;
+
+            const passwordPattern = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+            let registerUrl = serverUrl + "api/Users";
+          
+
+         
+            if (!namePattern.test(name)) {
+                showToast("Name must contain only letters (min 2 chars)!", "error");
+                return; 
+            }
+
+           
+            if (!passwordPattern.test(password)) {
+                showToast("Password must include 8 chars, 1 capital letter & 1 number", "error");
+                return; 
+            }
+             else {
+                ajaxCall("POST", registerUrl, JSON.stringify(userToServer), rscb, recb)
+            }
+
+            function rscb(user) {
+              
+                console.log("Registration success", user);
+
+                showToast("User added successfully! Redirecting...", "success");
+
+                setTimeout(function () {
+                    window.location.href = "LoginForm.html";
+                }, 2000);
+            }
+            function recb(err) {
+                console.log(err);
+          
+                if (err.responseJSON && err.responseJSON.Message) {
+                    showToast(err.responseJSON.Message, "error");
+                } else {
+                    showToast("Error: Could not register user", "error");
+                }
+     
+
+            }
+
+
+
+
+
+
+        }
+        function showToast(message, type) {
+            const toast = document.createElement("div");
+            toast.className = "toast " + type;
+            toast.innerText = message;
+
+            const box = document.getElementById("toast-box");
+            if (box) {
+                box.appendChild(toast);
+            } else {
+                alert(message);
+                return;
+            }
+
+            setTimeout(function () {
+                toast.remove();
+            }, 3000);
+        }
+
+
+    </script>
+
+
+</head>
+<body class="register-page">
+    <form id="registerForm" class="register-container">
+        <h2>Register</h2>
+
+        <label>Full Name:</label>
+        <input type="text" id="name" required placeholder="Enter your full name" />
+
+        <label>Email:</label>
+        <input type="email" id="email" required placeholder="Enter email" />
+
+        <label>Password:</label>
+        <input type="password" id="password" required placeholder="Enter password" />
+
+        <button type="submit" id="registerBtn">Register</button>
+
+        <div class="login-link">
+           go to log in <a href="LoginForm.html">Click here</a>
+        </div>
+    </form>
+
+    <div id="toast-box"></div>
+
+</body>
+</html>

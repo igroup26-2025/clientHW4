@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Meals System</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="../Scripts/ajaxCalls.js"></script>
+    <link href="../CSS/Style.css?v=2" rel="stylesheet" />
+
+    <style>
+  
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 300px;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+            .close:hover {
+                color: black;
+            }
+
+        .user-menu {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+
+    <script>
+        const serverUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+            ? "https://localhost:7250/"
+            : "https://proj.ruppin.ac.il/igroup26/test2/tar1/";
+
+        const apiRoot = serverUrl + "api/Meals";
+
+        $(document).ready(function () {
+           
+            checkLogin();
+
+           
+            $("#LoadMealsBTN").click(function () {
+                ajaxCall("GET", apiRoot, "", renderMeals, ecb);
+            });
+
+           
+            ajaxCall("GET", apiRoot + "/GetAllIngredients", "", function (ingredients) {
+                let options = "";
+                ingredients.forEach(ing => {
+                    options += `<option value="${ing}">`;
+                });
+                $("#ingredientsList").html(options);
+            }, ecb);
+            // חיפוש לפי רכיבים מרובים
+            $("#searchIngredientBtn").click(function () {
+                let input = $("#ingredientInput").val(); // למשל: "banana,sugar"
+
+                if (input) {
+                    // ה-Endpoint החדש שהוספנו ב-MealsController
+                    let url = apiRoot + "/SearchByIngredients?ingredients=" + input;
+                    ajaxCall("GET", url, "", renderMeals, ecb);
+                } else {
+                    // אם התיבה ריקה - טען את הכל
+                    ajaxCall("GET", apiRoot, "", renderMeals, ecb);
+                }
+            });
+
+            
+            //$("#searchIngredientBtn").click(function () {
+            //    let ing = $("#ingredientInput").val();
+            //    if (ing) {
+            //        let url = apiRoot + "/GetByIngredient?ingredient=" + ing;
+            //        ajaxCall("GET", url, "", renderMeals, ecb);
+            //    } else {
+            //        ajaxCall("GET", apiRoot, "", renderMeals, ecb);
+            //    }
+            //});
+
+            
+            $("#logoutBtn").click(function () {
+                localStorage.removeItem("activeUser"); 
+                window.location.href = "index.html";   
+            });
+
+           
+            $("#editProfileBtn").click(function () {
+                let user = JSON.parse(localStorage.getItem("activeUser"));
+                if (user) {
+                    $("#editId").val(user.id || user.Id);
+                    $("#editName").val(user.name || user.Name);
+                    $("#editEmail").val(user.email || user.Email);
+                    $("#editPassword").val(user.password || user.Password);
+                    $("#editModal").show();
+                }
+            });
+
+            $("#saveProfileBtn").click(function () {
+                updateProfile();
+            });
+
+            $(".close").click(function () {
+                $("#editModal").hide();
+            });
+        });
+
+       
+        function checkLogin() {
+           
+            
+            let userJson = localStorage.getItem("activeUser");
+
+            if (userJson) {
+              
+                let user = JSON.parse(userJson);
+                $("#welcomeMsg").html(`Hello, ${user.name || user.Name}!`);
+
+                
+                $("#guestButtons").hide();
+                $("#userButtons").show();
+            } else {
+             
+                $("#welcomeMsg").html("Hello Guest");
+
+               
+                $("#guestButtons").show();
+                $("#userButtons").hide();
+            }
+        }
+
+        function updateProfile() {
+            let id = $("#editId").val();
+            let name = $("#editName").val();
+            let email = $("#editEmail").val();
+            let pass = $("#editPassword").val();
+
+            let userObj = {
+                Id: parseInt(id),
+                Name: name,
+                Email: email,
+                Password: pass,
+                Active: true
+            };
+
+            let url = serverUrl + "api/Users";
+            ajaxCall("PUT", url, JSON.stringify(userObj), function (res) {
+                if (res) {
+                    alert("Profile updated! Please login again.");
+                    localStorage.removeItem("activeUser");
+                    window.location.href = "LoginForm.html";
+                } else {
+                    alert("Update failed");
+                }
+            }, ecb);
+        }
+
+        function renderMeals(meals) {
+            if (!meals || meals.length === 0) {
+                $("#mealsContainer").html("<h3>No meals found</h3>");
+                return;
+            }
+            let str = "";
+            meals.forEach(function (meal) {
+                let img = meal.image || meal.Image || meal.strMealThumb;
+                let name = meal.name || meal.Name || meal.strMeal;
+                let id = meal.id || meal.Id || meal.idMeal;
+
+                str += `<div class="meal-card">`;
+                str += `<img src="${img}" alt="${name}">`;
+                str += `<h3>${name}</h3>`;
+                str += `<button class="card-btn" onclick="addToCart('${id}')">Add to Cart</button>`;
+                str += `</div>`;
+            });
+            $("#mealsContainer").html(str);
+        }
+
+        function addToCart(mealId) {
+            let userJson = localStorage.getItem("activeUser");
+            if (!userJson) {
+                alert("Please login first");
+                window.location.href = "LoginForm.html";
+                return;
+            }
+            let user = JSON.parse(userJson);
+            let userId = user.id || user.Id;
+            let url = serverUrl + "api/Meals/AddToCart?userId=" + userId;
+            ajaxCall("POST", url, JSON.stringify(parseInt(mealId)), postMealSCB, ecb);
+        }
+
+        function postMealSCB(status) {
+            if (status == true) {
+                showToast("Added to cart successfully! 🛒", "success");
+            } else {
+                showToast("Item is already in your cart!", "error");
+            }
+        }
+
+        function ecb(err) { console.log(err); }
+
+        function showToast(message, type) {
+            const toast = document.createElement("div");
+            toast.className = "toast " + type;
+            toast.innerText = message;
+            let box = document.getElementById("toast-box");
+            if (!box) {
+                box = document.createElement("div");
+                box.id = "toast-box";
+                document.body.appendChild(box);
+            }
+            box.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3000);
+        }
+    </script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <h2 class="logo">🍽️ MealsApp</h2>
+            <div class="search-container">
+                <input type="text" id="ingredientInput" list="ingredientsList" placeholder="Search ingredients (e.g. Garlic,Sugar)..." />
+                <datalist id="ingredientsList"></datalist> <button id="searchIngredientBtn">🔍</button>
+            </div>
+        </div>
+
+        <div class="nav-right" id="userPanel">
+            <div id="guestButtons">
+                <a href="LoginForm.html" class="nav-btn login-btn">Login</a>
+                <a href="Register.html" class="nav-btn register-btn">Register</a>
+            </div>
+
+            <div id="userButtons" style="display:none;">
+                <span id="welcomeMsg" class="welcome-text"></span> <button id="myCartBtn" class="nav-btn cart-btn" onclick="window.location.href='MyMeals.html'">🛒 My Cart</button>
+                <button id="editProfileBtn" class="nav-btn edit-btn">✏️ Edit Profile</button>
+                <button id="logoutBtn" class="nav-btn logout-btn">🚪 Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="actions-bar">
+        <button id="LoadMealsBTN">🍽️ Load All Meals</button>
+        <div style="margin-top: 10px;">
+            <a href="AddNewMeal.html" class="nav-btn" style="background:#2196F3; color:white;">+ Add Custom Meal</a>
+        </div>
+    </div>
+
+    <div id="mealsContainer"></div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Profile</h2>
+            <form id="editForm" onsubmit="return false;">
+                <input type="hidden" id="editId">
+                <label>Name:</label>
+                <input type="text" id="editName" required style="width:100%; margin-bottom:10px; padding:5px;">
+                <label>Email:</label>
+                <input type="email" id="editEmail" required style="width:100%; margin-bottom:10px; padding:5px;">
+                <label>Password:</label>
+                <input type="password" id="editPassword" placeholder="New Password (optional)" style="width:100%; margin-bottom:10px; padding:5px;">
+                <button id="saveProfileBtn" style="width:100%; padding:10px; background:green; color:white; border:none; cursor:pointer;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-box"></div>
+
+</body>
+</html>

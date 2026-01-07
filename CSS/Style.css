@@ -1,0 +1,657 @@
+﻿body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+    body.login-page {
+        display: flex;
+        justify-content: center; 
+        align-items: center; 
+        height: 100vh; 
+    }
+
+.meal-card {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin: 15px;
+    width: 220px;
+    display: inline-block;
+    vertical-align: top;
+    text-align: center;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+    .meal-card:hover {
+        transform: scale(1.02); 
+    }
+
+    .meal-card img {
+        width: 100%;
+        border-radius: 8px;
+    }
+
+    .meal-card h3 {
+        font-size: 18px;
+        margin: 10px 0;
+        color: #333;
+    }
+
+.delete-btn {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+    .delete-btn:hover {
+        background-color: #cc0000;
+    }
+
+
+
+
+.search-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+    background-color: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    width: fit-content; 
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+#searchTxt {
+    padding: 12px 20px;
+    width: 250px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    font-size: 16px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+    #searchTxt:focus {
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(76, 175, 80, 0.2);
+    }
+
+
+#filterBTN {
+    padding: 12px 30px;
+    background-color: #4CAF50; 
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+    #filterBTN:hover {
+        background-color: #45a049; 
+        transform: translateY(-2px); 
+        box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+    }
+
+    #filterBTN:active {
+        transform: translateY(0); 
+    }
+
+#toast-box {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    flex-direction: column; 
+    gap: 10px; 
+    z-index: 9999; 
+    
+}
+
+.toast {
+    min-width: 250px;
+    padding: 16px;
+    border-radius: 8px;
+    color: #fff;
+    text-align: center;
+    font-size: 16px;
+    font-family: sans-serif;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+   
+    animation: slideIn 0.5s, fadeOut 0.5s 2.5s forwards;
+}
+
+   
+    .toast.success {
+        background-color: #4CAF50; 
+    }
+
+    .toast.error {
+        background-color: #f44336; 
+    }
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+.login-container {
+    background-color: white;
+    width: 350px;
+    padding: 40px;
+    border-radius: 12px; 
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15); 
+    text-align: center;
+}
+
+
+    .login-container h2 {
+        margin-top: 0;
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 28px;
+    }
+
+
+    .login-container label {
+        display: block; 
+        text-align: left;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+        font-size: 14px;
+    }
+
+    .login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-sizing: border-box; 
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+        .login-container input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.2);
+        }
+
+
+#loginBtn {
+    width: 100%;
+    padding: 14px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+    margin-top: 10px;
+}
+
+    #loginBtn:hover {
+        background-color: #43A047;
+    }
+
+    #loginBtn:active {
+        transform: scale(0.98); 
+    }
+
+
+.register-link {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #666;
+}
+
+    .register-link a {
+        color: #4CAF50;
+        text-decoration: none;
+        font-weight: bold;
+        transition: color 0.3s;
+    }
+
+        .register-link a:hover {
+            color: #2E7D32;
+            text-decoration: underline;
+        }
+body.register-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f2f5;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+.register-container {
+    background-color: white;
+    width: 400px; 
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+    .register-container h2 {
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+    .register-container label {
+        display: block;
+        text-align: left;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+    }
+
+    .register-container input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px; 
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+
+
+#registerBtn {
+    width: 100%;
+    padding: 12px;
+    background-color: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+    #registerBtn:hover {
+        background-color: #1976D2; 
+    }
+
+
+.login-link {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+    .login-link a {
+        color: #2196F3;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+
+
+body.add-meal-page {
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); /* רקע עדין ומודרני */
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px;
+}
+
+.add-meal-container {
+    background: white;
+    width: 100%;
+    max-width: 700px; 
+    padding: 40px;
+    border-radius: 20px; 
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+}
+
+    .add-meal-container h2 {
+        text-align: center;
+        color: #2c3e50;
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .add-meal-container p {
+        text-align: center;
+        color: #7f8c8d;
+        margin-bottom: 30px;
+    }
+
+
+#addMealForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr; 
+    gap: 20px; 
+}
+
+
+.full-width {
+    grid-column: 1 / -1; 
+}
+
+
+.add-meal-container label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #34495e;
+    font-size: 0.9rem;
+}
+
+.add-meal-container input,
+.add-meal-container select,
+.add-meal-container textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #ecf0f1; 
+    border-radius: 10px;
+    font-size: 15px;
+    background-color: #f9f9f9;
+    transition: all 0.3s;
+    box-sizing: border-box;
+}
+
+
+    .add-meal-container input:focus,
+    .add-meal-container select:focus,
+    .add-meal-container textarea:focus {
+        border-color: #FF9800;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.1);
+        outline: none;
+    }
+
+
+#addMealBtn {
+    grid-column: 1 / -1; 
+    padding: 15px;
+    background: linear-gradient(to right, #FF9800, #F57C00);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(245, 124, 0, 0.3);
+    transition: transform 0.2s;
+    margin-top: 10px;
+}
+
+    #addMealBtn:hover {
+        transform: translateY(-2px); 
+        box-shadow: 0 6px 20px rgba(245, 124, 0, 0.4);
+    }
+
+.cancel-btn {
+    grid-column: 1 / -1;
+    background: none;
+    border: none;
+    color: #95a5a6;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 10px;
+}
+
+    .cancel-btn:hover {
+        color: #333;
+    }
+.new-meal-btn {
+    background-color: #2ecc71; /* ירוק */
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 50px; /* כפתור עגול בקצוות */
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+    transition: all 0.3s;
+}
+
+    .new-meal-btn:hover {
+        background-color: #27ae60;
+        transform: scale(1.05);
+    }
+
+/* עיצוב לכפתור "הוסף לעגלה" בתוך הכרטיסים */
+.card-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* סגול-כחול מודרני */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px; /* פינות עגולות מאוד */
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease; /* אנימציה חלקה */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-top: 10px;
+    width: 100%;
+}
+
+    .card-btn:hover {
+        transform: translateY(-2px); /* הכפתור עולה קצת למעלה */
+        box-shadow: 0 7px 14px rgba(0,0,0,0.2); /* הצל גדל */
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); /* החלפת צבעים */
+    }
+
+/* עיצוב לכפתורים כלליים (כמו למעלה: התחברות, הרשמה) */
+.nav-btn {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.2s;
+    margin: 0 5px;
+}
+
+    .nav-btn:hover {
+        background-color: #e2e6ea;
+        color: #000;
+    }
+
+#mealsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 30px;
+    justify-content: center;
+    margin-top: 20px; /* רווח מהסרגל העליון */
+
+}
+
+/* עיצוב הבר הראשי */
+.navbar {
+    display: flex;
+    justify-content: space-between; /* מרווח בין הצדדים */
+    align-items: center;
+    background-color: #ffffff;
+    padding: 15px 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1); /* צל עדין למטה */
+    position: sticky;
+    top: 0;
+    z-index: 1000; /* שיהיה תמיד מעל הכל */
+}
+
+/* לוגו */
+.logo {
+    margin: 0;
+    font-size: 24px;
+    color: #333;
+    margin-right: 20px;
+}
+
+/* אזור החיפוש */
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-container {
+    position: relative;
+}
+
+#searchInput {
+    padding: 10px 15px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    width: 250px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+    #searchInput:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+    }
+
+#searchBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    position: absolute;
+    right: 10px;
+    top: 5px;
+}
+
+/* כפתורים כלליים בבר */
+.nav-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 10px;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s, background-color 0.2s;
+    display: inline-block;
+}
+
+    .nav-btn:hover {
+        transform: scale(1.05); /* הגדלה קטנה במעבר עכבר */
+    }
+
+/* צבעים ספציפיים לכל כפתור */
+.login-btn {
+    background-color: #e2e6ea;
+    color: #333;
+}
+
+.register-btn {
+    background-color: #333;
+    color: white;
+}
+
+.cart-btn {
+    background: linear-gradient(45deg, #ff9966, #ff5e62); /* כתום-אדום בולט */
+    color: white;
+}
+
+.edit-btn {
+    background-color: #6c757d;
+    color: white;
+}
+
+.logout-btn {
+    background-color: #dc3545; /* אדום ליציאה */
+    color: white;
+}
+
+.welcome-text {
+    font-weight: bold;
+    color: #555;
+    margin-right: 10px;
+}
+
+/* --- תוספות לסידור הבלאגן --- */
+
+/* סידור הארוחות ברשת יפה */
+#mealsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 30px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* עיצוב בר הפעולות (איפה שכפתור הטעינה יהיה) */
+.actions-bar {
+    text-align: center;
+    padding: 20px 0;
+    background-color: #fafafa;
+    border-bottom: 1px solid #eee;
+}
+
+/* עיצוב כפתור הטעינה הגדול */
+#LoadMealsBTN {
+    background: linear-gradient(to right, #4CAF50, #45a049);
+    color: white;
+    font-size: 18px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    transition: transform 0.2s;
+}
+
+    #LoadMealsBTN:hover {
+        transform: scale(1.05);
+    }
+
+/* תיקון קטן לחיפוש בתוך ה-Navbar שלא יתנגש עם העיצוב הישן */
+.navbar .search-container {
+    margin: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+}

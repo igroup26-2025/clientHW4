@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+    <script src="../Scripts/ajaxCalls.js"></script>
+    <link href="../CSS/Style.css?v=2" rel="stylesheet" />
+    <script>
+        const serverUrl = location.hostname === "localhost" || location.hostname === "127.0.0.1"
+            ? "https://localhost:7250/"
+            : "https://proj.ruppin.ac.il/igroup26/test2/tar1/";
+        $(document).ready(function () {
+
+            $("#addMealForm").submit(function () {
+                submitMeal();
+                return false;
+
+
+            });
+
+            if (localStorage.getItem("activeUser") == null) {
+
+
+                showToast("Access Denied: You must be logged in. Redirecting...", "error");
+
+
+                setTimeout(function () {
+                    window.location.href = "LoginForm.html";
+                }, 2200);
+
+                return;
+            }
+        });
+        function submitMeal()
+        {
+
+            let id = parseInt($("#mealId").val());
+            let name = $("#mealName").val();
+            let category = $("#mealCategory").val();
+            let area = $("#mealArea").val();
+            let instructions = $("#mealInstructions").val();
+            let image = $("#mealImage").val();
+            let video = $("#mealVideo").val();
+            let source = $("#mealSource").val();
+            let rawIngredients = $("#mealIngredients").val().trim();
+
+
+            const ingredientsPattern = /^[a-zA-Z0-9\u0590-\u05FF\s\-\(\)]+(,\s*[a-zA-Z0-9\u0590-\u05FF\s\-\(\)]+)*$/;
+
+            if (rawIngredients !== "" && !ingredientsPattern.test(rawIngredients)) {
+                showToast("Ingredients must be separated by commas (e.g: Flour, Sugar)", "error");
+                return;
+            }
+            const textPattern = /^[a-zA-Z\u0590-\u05FF\s]+$/;
+
+            if (!textPattern.test(name)) {
+                showToast("Name must contain only letters!", "error");
+                return;
+            }
+            if (!textPattern.test(category)) {
+                showToast("Category must contain only letters!", "error");
+                return;
+            }
+
+            if (area !== "" && !textPattern.test(area)) { 
+                showToast("Area must contain only letters!", "error");
+                return;
+            }
+
+
+
+            let ingredientsList = rawIngredients === "" ? [] : rawIngredients.split(",").map(item => item.trim());
+
+
+
+            if (instructions.length < 5 || instructions.length > 500) {
+                showToast("Instructions must be between 5 and 500 characters", "error");
+                return;
+            }
+
+
+
+            let newMealToServer = {
+                Id: 0,
+                Name: name,
+                Category: category,
+                Area: area,
+                Instructions: instructions,
+                Image: image,
+                Video: video,
+                Source: source,
+                Ingredients: ingredientsList
+            };
+
+
+
+
+            let apiMeals = serverUrl + "api/Meals";
+
+            ajaxCall("POST", apiMeals, JSON.stringify(newMealToServer), mealSuccess, mealError);
+
+        }
+
+
+
+
+
+
+        function mealSuccess(res) {
+            // בדיקה רכה יותר (בלי 3 שווים) למקרה שהשרת מחזיר משהו מוזר, אבל גם שלך תקין
+            if (res == true) {
+                showToast("Meal added successfully! Redirecting to Home Page...", "success");
+
+                setTimeout(function () {
+                    // עדיף להעביר לדף הבית כדי שיחפש שם את הארוחה החדשה
+                    window.location.href = "index.html";
+                }, 2000);
+            }
+            else {
+                showToast("Error: Meal name might already exist!", "error");
+            }
+        }
+
+        function mealError(err) {
+            // חשוב להוסיף הדפסה לקונסול כדי שתדעי למה זה נכשל
+            console.log("Error adding meal:", err);
+            showToast("Could not add meal (Server Error)", "error");
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement("div");
+            toast.className = "toast " + type;
+            toast.innerText = message;
+
+            const box = document.getElementById("toast-box");
+            if (box) {
+                box.appendChild(toast);
+            } else {
+                // גיבוי למקרה ששכחת לשים את ה-div ב-HTML
+                alert(message);
+                return;
+            }
+
+            setTimeout(function () {
+                toast.remove();
+            }, 3000);
+        }
+
+    </script>
+
+
+</head>
+<body class="add-meal-page">
+    <div class="add-meal-container">
+        <h2>Add New Meal</h2>
+        <form id="addMealForm">
+            <div class="full-width">
+                <label>ID:</label>
+                <input type="number" id="mealId" required placeholder="Enter Meal ID" />
+
+                <label>Name:</label>
+                <input type="text" id="mealName" required placeholder="Enter meal name" />
+
+                <label>Category:</label>
+                <input type="text" id="mealCategory" required placeholder="e.g. Beef, Vegetarian" />
+
+                <label>Area:</label>
+                <input type="text" id="mealArea" placeholder="e.g. Italian, Mexican" />
+
+
+                <label>Instructions:</label>
+                <textarea id="mealInstructions" rows="4" minlength="5" maxlength="500" required placeholder="How to make it... (5-500 chars)"></textarea>
+
+
+
+                <label>Ingredients (separate with commas):</label>
+                <textarea id="mealIngredients" rows="3" placeholder="Flour, Sugar, Eggs..."></textarea>
+
+                <label>Image URL:</label>
+                <input type="url" id="mealImage" required placeholder="http://..." />
+
+                <label>Video URL:</label>
+                <input type="url" id="mealVideo" placeholder="http://..." />
+
+                <label>Source:</label>
+                <input type="text" id="mealSource" placeholder="Link to original recipe or author" />
+            </div>
+            <button type="submit" id="addMealBtn">Add Meal</button>
+            <button type="button" class="cancel-btn" onclick="window.location.href='MyMeals.html'">Cancel</button>
+        </form>
+    </div>
+    <div id="toast-box"></div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>One Time Load</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+            crossorigin="anonymous"></script>
+    <script src="../Scripts/ajaxCalls.js"></script>
+    <script>
+        const serverUrl = "https://localhost:7250/"; 
+
+        $(document).ready(function () {
+            $("#btnLoad").click(function () {
+               
+                $.getJSON("meals_250_MealsDB.json", function (data) {
+
+                    let mealsToSend = data.meals.map(m => {
+                        return {
+                            Id: parseInt(m.idMeal),
+                            Name: m.strMeal,
+                            Category: m.strCategory,
+                            Area: m.strArea,
+                            Instructions: m.strInstructions,
+                            Image: m.strMealThumb,
+                            Video: m.strYoutube,
+                            Source: m.strSource || "",
+                            Ingredients: m.ingredients
+                        };
+                    });
+
+                    let api = serverUrl + "api/Meals/LoadAll";
+                    ajaxCall("POST", api, JSON.stringify(mealsToSend),
+                        function(res) { alert("Data Loaded to SQL!"); },
+                        function(err) { console.log(err); alert("Error"); }
+                    );
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <button id="btnLoad" style="padding: 20px; font-size: 20px;">CLICK TO LOAD DATA TO SQL</button>
+</body>
+</html>
